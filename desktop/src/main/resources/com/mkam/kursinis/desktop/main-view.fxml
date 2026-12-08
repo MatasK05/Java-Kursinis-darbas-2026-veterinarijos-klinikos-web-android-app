@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Menu?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.SeparatorMenuItem?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mkam.kursinis.desktop.MainController">
+    <top>
+        <VBox>
+            <MenuBar>
+                <Menu text="Failas">
+                    <MenuItem text="Atnaujinti skiltį" onAction="#refreshTab"/>
+                    <MenuItem fx:id="companyMenuItem" text="Mano įmonės profilis" onAction="#editCompany"/>
+                    <SeparatorMenuItem/>
+                    <MenuItem text="Atsijungti" onAction="#logout"/>
+                    <MenuItem text="Išeiti" onAction="#exit"/>
+                </Menu>
+                <Menu fx:id="sectionsMenu" text="Skiltys"/>
+                <Menu text="Pagalba">
+                    <MenuItem text="Apie programą" onAction="#about"/>
+                </Menu>
+            </MenuBar>
+            <HBox styleClass="app-header" alignment="CENTER_LEFT">
+                <Circle styleClass="paw" radius="7"/>
+                <Label text="Gyvūnų priežiūros sistema" styleClass="app-title"/>
+                <Label fx:id="roleLabel" styleClass="app-subtitle"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="userLabel" styleClass="user-chip"/>
+            </HBox>
+        </VBox>
+    </top>
+    <center>
+        <TabPane fx:id="tabs" tabClosingPolicy="UNAVAILABLE"/>
+    </center>
+</BorderPane>

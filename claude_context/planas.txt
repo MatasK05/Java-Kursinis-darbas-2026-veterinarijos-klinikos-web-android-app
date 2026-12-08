@@ -1,0 +1,387 @@
+KURSINIS DARBAS - IMPLEMENTATION PROMPT / PLAN
+==============================================
+
+0. ROLE AND GOAL
+----------------
+You are implementing the final Java coursework (kursinis darbas) of a student
+(PRIf-24/3) in:
+
+    C:\Users\Matas\Desktop\Java_Kursinis
+
+Follow C:\Users\Matas\Desktop\Java_Kursinis\AGENTS.md at all times.
+
+The work must look and read like the student's own work:
+- Never credit Claude or any AI anywhere (code, comments, docs, README,
+  commits, diagrams). No "Co-Authored-By", no "Generated with".
+- Code must be simple enough for the student to explain and defend.
+- English identifiers, Lithuanian UI text and docs, short lowercase comments
+  like //sync owner.
+
+The system: pet owners register pets, search and book pet care services,
+chat with providers and leave reviews. Providers manage services, working time
+and reservations. Admins supervise everything.
+
+
+1. SOURCES - READ THESE FIRST
+-----------------------------
+Root: C:\Users\Matas\Desktop\ForClaude kursinis
+
+a) Requirements (the grading source of truth):
+   Kursinis darbas reqs\Final kursinis reqs.txt
+
+b) Baseline to build on (do not reinvent the wheel):
+   Kursiniai darbai previous use these as baseline (build up on this dont try
+   to reinwent the wheel)\Lab3\LAB3_Matas_Kaminskas\CourseworkPrif243MKam
+   - JavaFX desktop CRUD for 11 entities, plain JPA DAOs, Spring Boot REST
+     for clients/employees, SQL scripts, demo data, class diagram (.puml).
+   - Lab1-2 folder is an older version of the same project; Lab1-2reqs.txt
+     and Lab3reqs.txt describe the earlier GUI/DB/REST requirements, which
+     must still hold (menu/tabs, dialogs, tables, combo boxes from data,
+     input validation, full CRUD, PathVariable/RequestParam/RequestBody).
+
+c) Teacher's Android template (start the Android app from this):
+   Destytojos kodos (template for android)\AndroidCoursework\AndroidCoursework2
+
+d) Reference for repo layout and Android <-> backend flow ONLY:
+   Only to examine how to integrate android studio, has to be done like this
+   but with swing and not rep\Programu-sistemu-projektavimas-BandFlow-main
+   - Copy the idea: separate Android Gradle project + backend, talking JSON
+     over HTTP, emulator base URL 10.0.2.2.
+   - Do NOT copy Retrofit, JWT, Lombok or Spring Data repositories.
+
+e) Coding rules origin: AgentsMDFromOtherJobButServicable\AGENTS.md
+   (already adapted into the project AGENTS.md).
+
+
+2. ENVIRONMENT
+--------------
+- JDK 21: C:\Users\Matas\.jdks\jdk-21.0.13.0.2+1
+  The default JAVA_HOME is JDK 27 - set JAVA_HOME to JDK 21 for Maven.
+- MariaDB through XAMPP, port 3306 (Lab3 used 3307 on another PC).
+- Android Studio: C:\Program Files\Android\Android Studio (2026.2), the
+  installer is also in C:\Users\Matas\Desktop\Android Studio.
+  Bundled JBR (JDK 25) at C:\Program Files\Android\Android Studio\jbr.
+- Android SDK: C:\Users\Matas\AppData\Local\Android\Sdk
+  Installed: platforms android-35, build-tools 34.0.0, system image
+  android-35, cmdline-tools. The teacher's template uses compileSdk 37 and
+  AGP 9.5.1: install platform 37 with cmdline-tools sdkmanager, or if that
+  is not possible lower compileSdk/targetSdk to 35 and say so in the report.
+
+
+3. PROJECT STRUCTURE (fresh, Lab3 classes copied in where useful)
+------------------------------------------------------------------
+Java_Kursinis/
+  pom.xml                 parent Maven POM (modules core, desktop, backend)
+  mvnw, mvnw.cmd, .mvn/   Maven Wrapper (copy from Lab3)
+  core/                   entities, Database, DAOs, services, validation,
+                          password hashing - shared by desktop and backend
+  desktop/                JavaFX app (Launcher main class -> MainApplication)
+  backend/                Spring Boot REST API for Android
+  android/                standalone Android Studio Gradle project
+  sql/                    01_database.sql, 02_schema.sql, 03_demo.sql
+  requests/kursinis.http  IntelliJ HTTP requests for the demo
+  docs/                   KLASIU_DIAGRAMA.puml (+ png), short docs
+  database.properties.example
+  README.md               Lithuanian, how to set up and run everything
+  .gitignore
+
+- No JPMS module-info (simpler than Lab3).
+- Delete HelloWorld.java from the project root.
+- Package root: com.mkam.kursinis (core: model, db, service; desktop:
+  controller; backend: api).
+
+
+4. REUSE FROM LAB3 (copy, adapt, simplify - don't rewrite from zero)
+--------------------------------------------------------------------
+- db/Database (connect/disconnect/getEntityManager from database.properties)
+- db/Transactions (run, required, block)
+- db/Validation (validate per type, Lithuanian messages)
+- db/DbErrors, RecordNotFoundException, RecordConflictException
+- db/DataStore pattern (list with filter, find, save, delete, loadRelations)
+- DAO save pattern: validate -> load managed target or new -> resolve
+  references -> business checks -> copy fields -> persist/flush
+- sync-setter pattern on the owning side of relations (Pet.setOwner)
+- controller/FormSupport, UiTasks, EditorController (fillForm, readForm,
+  refreshReferences), generic MainController table and CRUD buttons
+- api/ApiErrors (JSON {status, message}), request/response DTO records
+- SQL style (named constraints, CHECKs) and the guarded demo procedure
+Replace PBKDF2 Passwords with BCrypt (spring-security-crypto
+BCryptPasswordEncoder): hash(password) and matches(password, hash).
+Split long dense lines from Lab3 into one statement per line.
+
+
+5. DOMAIN MODEL
+---------------
+Users (JPA JOINED inheritance, table app_users):
+- User: username (unique), passwordHash, name, surname, email, phoneNumber,
+  role (UserRole enum), blocked, dateCreated, dateModified.
+- UserRole: OWNER, CARETAKER, MANAGER, ADMIN (Lithuanian toString).
+- Client extends User (pet owner): birthday, address/city, latitude,
+  longitude (for distance), pets, reservations.
+- Employee extends User (caretaker): company, position, specialization,
+  services (assigned), workingHours, timeOffs, reservations.
+- Manager extends User (company manager): company.
+- Admin extends User (no extra fields).
+Role is set by the subclass, so it can not be mismatched.
+
+Providers and services:
+- Company: name, companyCode (unique), description, webSite, address,
+  managers, employees, services, comments.
+- Address: street, city, postalCode, country, latitude, longitude.
+- Service: company, name, description, type (ServiceType: VETERINARY,
+  GROOMING, SITTING, WALKING, TRAINING, BOARDING), price (BigDecimal),
+  durationMinutes, location (ServiceLocation: AT_PROVIDER, AT_CLIENT_HOME,
+  OUTDOORS), allowedSpecies (@ElementCollection PetSpecies), allowedSizes
+  (@ElementCollection PetSize), caretakers (@ManyToMany Employee), active,
+  temporarilyUnavailable.
+- Pet: owner (Client), name, species (PetSpecies: DOG, CAT, RABBIT, BIRD,
+  RODENT, OTHER), size (PetSize: SMALL, MEDIUM, LARGE), breed, birthday.
+
+Calendar:
+- WorkingHours: employee, dayOfWeek, startTime, endTime, breakStart,
+  breakEnd, maxPets (max pets cared for at the same time).
+- TimeOff: employee, startDate/Time, endDate/Time, type (TimeOffType:
+  VACATION, UNAVAILABLE), reason.
+
+Reservations:
+- Reservation: client, pet, service, employee, startTime, endTime, status,
+  notes, dateCreated.
+- ReservationStatus: PENDING, CONFIRMED, IN_PROGRESS, COMPLETED, CANCELLED,
+  REJECTED with canChangeTo(next):
+    PENDING -> CONFIRMED, REJECTED, CANCELLED
+    CONFIRMED -> IN_PROGRESS, CANCELLED
+    IN_PROGRESS -> COMPLETED
+  Only active statuses (PENDING, CONFIRMED, IN_PROGRESS) occupy a slot.
+- Message: reservation, sender, recipient (optional), text, sentAt, readAt,
+  edited (+ editedAt). Unread = readAt is null and current user is not the
+  sender.
+- ServiceReport (1:1 with Reservation): actualStart, actualEnd,
+  description, walkedKm (only for WALKING), fed, photos.
+- ReportPhoto: report, fileName, data (byte[], MEDIUMBLOB), uploadedAt.
+  Stored in DB so desktop and backend both see it.
+- Incident: reservation, reportedBy, description, status (IncidentStatus
+  from Lab3), dateCreated.
+- Review: reservation, author, rating (1-5), petBehaviourRating (1-5,
+  optional, only when caretaker reviews), comment, active, dateCreated.
+  Targets follow from the reservation: owner reviews employee/company,
+  caretaker reviews client and pet. Unique (reservation_id, author_id).
+- Comment: company (provider profile), author, parent (Comment, nullable),
+  replies (OneToMany mappedBy parent), text, dateCreated, edited, removed
+  (admin removal keeps the tree and shows "Komentaras pašalintas").
+
+Update docs/KLASIU_DIAGRAMA.puml to match the final model.
+
+
+6. REQUIREMENTS -> IMPLEMENTATION (points in brackets)
+-----------------------------------------------------
+R1 System parts [0.5]
+  Desktop JavaFX (admins + company managers), Spring Boot REST backend,
+  Android app (owners + caretakers), one MariaDB. Desktop and backend both
+  use Hibernate/JPA through core.
+
+R2 Authentication [0.25]
+  Login by username + password, BCrypt hash in DB.
+  Desktop: login window before the main window; only MANAGER and ADMIN may
+  log in to desktop. Keep a Session class with the current user.
+  Backend: POST /api/auth/login {username, password} -> {token, userId,
+  role, name}. Token = random UUID kept in an in-memory map
+  (SessionTokens: token -> userId). Android sends header
+  "Authorization: <token>". POST /api/auth/logout removes it.
+  POST /api/auth/register for new owners. Only OWNER and CARETAKER use
+  Android.
+
+R3 Role-based visibility [0.25]
+  One place (core service/AccessRules) decides what a user can see.
+  - Owner: only own pets, reservations, messages.
+  - Caretaker: only reservations assigned to them.
+  - Manager: only own company's services, employees, reservations.
+  - Admin: everything.
+  - Blocked user: login refused, new reservations refused (check in both).
+  Backend always takes the user from the token, never from a request id.
+  Return 403 when accessing foreign data.
+
+R4 Four user types [0.5]
+  Client, Employee, Manager, Admin (see model). Admin can block/unblock.
+
+R5 Admin full CRUD [0.5]
+  Desktop admin view: generic table + editors (Lab3 style) for every
+  entity, with filter, create, view, edit, delete, refresh.
+
+R6 Service search and filtering [1]
+  Core ServiceSearch with a ServiceFilter object:
+  type, minPrice/maxPrice, city or maxDistanceKm (from client's lat/lon),
+  date + time (has a free slot), species, size, maxDuration, minRating,
+  location, availableOnly (active, not temporarily unavailable).
+  Sort: PRICE, DISTANCE, RATING, POPULARITY (count of completed
+  reservations). Do a JPQL prefilter for simple fields, then plain Java
+  loops for distance (haversine), rating, availability. Precompute ratings
+  and popularity in maps with one grouped query each (no query per row).
+  Backend: GET /api/services/search with @RequestParam for every filter.
+  Android: search screen with Spinners/EditTexts + sort Spinner.
+
+R7 Manager service management [1]
+  Desktop manager view: create/edit service, change price, choose allowed
+  species and sizes, assign caretakers (list with multi-select), set work
+  hours (R8 editor), toggle "laikinai neteikiama", see reservation history
+  of a service (table filtered by service).
+  Delete rule: if the service has any reservations, do not delete - set
+  active = false and tell the user; otherwise delete.
+
+R8 Calendar with free slots [1]
+  Core AvailabilityService.freeSlots(service, date):
+    for each assigned caretaker:
+      take WorkingHours for date's dayOfWeek (skip if none)
+      step from start to end by service duration
+      skip slots overlapping the break
+      skip slots overlapping TimeOff
+      count active reservations of the caretaker overlapping the slot
+      keep the slot if count < maxPets
+  Also used when saving a reservation (reject a full/invalid slot).
+  Desktop: schedule editor (work days, hours, breaks, vacations,
+  unavailable periods, max pets) and a week calendar GridPane showing
+  free / busy slots for a chosen service or caretaker.
+  Android: free slots list on the service details screen; caretaker can
+  edit own working hours and time off.
+
+R9 Reservation statuses [0.25]
+  ReservationStatus with canChangeTo; changeStatus() rejects invalid
+  transitions. Who may do what: owner creates (PENDING) and cancels;
+  manager/caretaker confirms or rejects; caretaker starts (IN_PROGRESS)
+  and completes.
+
+R10 Chat per reservation [1]
+  Participants: reservation owner, assigned caretaker, company manager.
+  Message has sender, recipient or reservation, text, sentAt, readAt,
+  edited. Opening the chat marks others' messages as read. Sender can
+  edit own message (sets edited). Unread messages are visibly different:
+  bold + colored row on desktop (TableView row factory / ListView cell),
+  bold + background color on Android, plus an unread counter in lists.
+
+R11 Caretaker execution log [0.5]
+  Android caretaker screen for an IN_PROGRESS/assigned reservation:
+  "Pradėti" sets actualStart, "Baigti" sets actualEnd, description,
+  walked km (shown only for WALKING), fed checkbox, add photo (gallery
+  picker -> Base64 in JSON -> backend stores bytes), register incident.
+  Desktop: view report and photos (and FileChooser to attach photo).
+
+R12 Reviews after completed reservation [0.5]
+  Only when status COMPLETED, only by owner or caretaker of that
+  reservation, rating 1-5, optional text, one review per author per
+  reservation (unique constraint + check before save). Owner rates
+  caretaker/company, caretaker rates client and pet behaviour.
+  Average rating of a company / user = average of active reviews
+  (admin can deactivate a review). Show averages in search and profiles.
+
+R13 Public recursive comments on provider profile [1]
+  Comment with parent reference, unlimited depth. Anyone logged in can
+  comment or reply; author can edit own comment; admin can remove.
+  Desktop: TreeView built recursively from root comments (parent null).
+  Android: provider profile screen with comments shown as an indented
+  list built by a recursive method (indent = depth), reply/edit buttons.
+  Backend: GET /api/companies/{id}/comments returns a tree (DTO with
+  replies list), POST with optional parentId, PUT for own edit.
+
+Earlier lab requirements that must still be visible in the desktop app:
+menu bar or tabs per role, main window + extra windows + alerts and a file
+chooser dialog, text fields/buttons, TableView and ComboBoxes filled from
+DB data, input validation with Lithuanian error messages, DB connect and
+disconnect, full and filtered reads.
+
+
+7. BACKEND REST API (for Android)
+---------------------------------
+All JSON, DTO records (never return entities or password hashes). Use
+@PathVariable, @RequestParam and @RequestBody. Errors via ApiErrors
+(400/401/403/404/409).
+  POST   /api/auth/login, /api/auth/logout, /api/auth/register
+  GET    /api/me
+  GET/POST/PUT/DELETE /api/pets, /api/pets/{id}          (owner's own)
+  GET    /api/services/search?...                         (R6)
+  GET    /api/services/{id}
+  GET    /api/services/{id}/slots?date=yyyy-MM-dd         (R8)
+  GET/POST /api/reservations                              (own/assigned)
+  PUT    /api/reservations/{id}/status                    (R9)
+  GET/POST /api/reservations/{id}/messages, PUT /api/messages/{id}
+  GET/PUT /api/reservations/{id}/report, POST .../photos, POST .../incidents
+  POST   /api/reservations/{id}/reviews
+  GET    /api/companies/{id}  (profile + rating)
+  GET/POST /api/companies/{id}/comments, PUT /api/comments/{id}
+  GET/PUT /api/caretaker/schedule  (own working hours and time off)
+Put demo requests for all of these into requests/kursinis.http.
+
+
+8. ANDROID APP
+--------------
+Start from the teacher's template (copy into android/, keep its Gradle
+setup; namespace e.g. com.mkam.kursinis.android).
+Must fix in the template:
+- add <uses-permission android:name="android.permission.INTERNET"/> and
+  android:usesCleartextTraffic="true";
+- HOME_URL = "http://10.0.2.2:8080/" (no double slash in paths);
+- Utils.sendRequest must use the given method (don't force POST), only
+  call setDoOutput(true) when there is a body, treat any 2xx as success,
+  read the error body for other codes, add the Authorization header;
+- LoginActivity must store the user + token in SessionManager and show a
+  Toast on errors.
+Threading: Executor + Handler(Looper.getMainLooper()) as in the template.
+JSON: Gson with small DTO classes mirroring the backend.
+Screens (Activities, ListView/RecyclerView with simple adapters):
+  Login, Register, Home (menu by role)
+  Owner: Pets (CRUD), Search (filters + sort), Service details (free
+  slots + book), My reservations (status, cancel), Chat, Review,
+  Provider profile with comments.
+  Caretaker: Assigned reservations (confirm/start/finish), Report form
+  (description, km, fed, photo, incident), Chat, Review client/pet,
+  My schedule.
+Blocked users get a clear error message.
+
+
+9. WORK PHASES (build and check after each one)
+-----------------------------------------------
+1. Skeleton: parent POM, core/desktop/backend modules, Maven Wrapper,
+   copy reusable Lab3 classes, persistence.xml, database.properties
+   example, delete HelloWorld.java. Build must pass.
+2. Model + SQL: all entities, enums, 01/02 SQL scripts matching
+   hbm2ddl=validate. Import into a fresh DB and connect.
+3. Auth + roles: BCrypt, login in core, Session, AccessRules, blocked.
+4. Desktop: login window, role-based main window (admin full CRUD,
+   manager company view), adapt Lab3 editors to the new model.
+5. Services, schedule, AvailabilityService, calendar view, search.
+6. Reservations + statuses, chat with unread highlighting.
+7. Service reports, photos, incidents, reviews + ratings, comments tree.
+8. Backend REST endpoints + token sessions + .http file.
+9. Android app (all screens above), tested on the android-35 emulator.
+10. 03_demo.sql: demo data for every role (admin, 2 managers, 3+
+    caretakers, 4+ owners, companies in different cities, services of
+    every type, pets of different species/sizes, schedules, reservations
+    in every status, messages read/unread, reports, reviews, nested
+    comments). Same demo password for all, stored as BCrypt hash.
+11. README.md (Lithuanian, student voice): requirements, DB setup,
+    database.properties, run commands for desktop, backend, Android,
+    demo users and a short demo scenario per role. Final class diagram.
+
+
+10. VERIFICATION CHECKLIST
+--------------------------
+- JAVA_HOME = JDK 21; .\mvnw.cmd clean verify passes.
+- Desktop: .\mvnw.cmd -pl desktop javafx:run (or Launcher.main), log in
+  as admin and as manager, check visibility differences and every R5-R13
+  desktop feature.
+- Backend: .\mvnw.cmd -pl backend spring-boot:run, run every request in
+  requests/kursinis.http, check 401/403 for foreign data.
+- Android: build in Android Studio, run on emulator, log in as owner and
+  caretaker, go through search -> book -> confirm -> start -> report ->
+  complete -> review -> chat -> comments.
+- Check blocked user can't log in or book, service with reservations is
+  only deactivated, second review for same reservation is rejected,
+  reservation in a full slot is rejected.
+- Report honestly what was verified and what was not.
+
+
+11. DELIVERY NOTES
+------------------
+- Don't commit or zip database.properties, *.local.sql, target/, build/,
+  .idea/, .gradle/, AGENTS.md, planas.txt.
+- No AI mentions or attribution anywhere in the delivered project.
+- Keep the code simple; if a feature can be done in a plainer way, do it
+  the plainer way.

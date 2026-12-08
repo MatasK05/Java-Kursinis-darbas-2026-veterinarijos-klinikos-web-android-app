@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.Ellipse?>
+
+<HBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.mkam.kursinis.desktop.LoginController">
+    <VBox styleClass="login-side" minWidth="260" prefWidth="260" alignment="CENTER_LEFT">
+        <!-- paw logo from simple shapes -->
+        <Pane minWidth="90" minHeight="80" prefWidth="90" prefHeight="80">
+            <Ellipse styleClass="paw" centerX="45" centerY="56" radiusX="22" radiusY="18"/>
+            <Circle styleClass="paw" centerX="18" centerY="32" radius="9"/>
+            <Circle styleClass="paw" centerX="34" centerY="16" radius="9"/>
+            <Circle styleClass="paw" centerX="56" centerY="16" radius="9"/>
+            <Circle styleClass="paw" centerX="72" centerY="32" radius="9"/>
+        </Pane>
+        <Label text="Gyvūnų priežiūros sistema" wrapText="true" style="-fx-font-size: 24px; -fx-font-weight: bold;"/>
+        <Label text="Administratoriams ir paslaugų įmonių vadovams" wrapText="true" style="-fx-opacity: 0.8;"/>
+    </VBox>
+    <VBox styleClass="login-card" HBox.hgrow="ALWAYS" alignment="CENTER_LEFT">
+        <Label text="Prisijungimas" styleClass="section-title" style="-fx-font-size: 20px;"/>
+        <Label text="Įveskite savo paskyros duomenis" styleClass="hint"/>
+        <Label text="Prisijungimo vardas"/>
+        <TextField fx:id="usernameField" promptText="pvz., demo_admin"/>
+        <Label text="Slaptažodis"/>
+        <PasswordField fx:id="passwordField" onAction="#login"/>
+        <Button fx:id="loginButton" text="Prisijungti" defaultButton="true" onAction="#login"
+                maxWidth="Infinity" styleClass="primary"/>
+        <Label fx:id="statusLabel" wrapText="true" styleClass="login-error"/>
+    </VBox>
+</HBox>

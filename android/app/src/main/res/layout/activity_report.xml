@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <include layout="@layout/view_header" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/timesText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/card"
+                android:lineSpacingExtra="3dp"
+                android:padding="12dp"
+                android:textColor="@color/text_dark" />
+
+            <TextView style="@style/Label" android:text="Atlikti veiksmai" />
+            <EditText
+                android:id="@+id/descriptionField"
+                style="@style/Field"
+                android:gravity="top"
+                android:inputType="textMultiLine|textCapSentences"
+                android:minLines="3" />
+
+            <TextView android:id="@+id/kmLabel" style="@style/Label" android:text="Nueita kilometrų" />
+            <EditText android:id="@+id/kmField" style="@style/Field" android:inputType="numberDecimal" />
+
+            <CheckBox
+                android:id="@+id/fedCheck"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Gyvūnas pamaitintas" />
+
+            <Button
+                android:id="@+id/saveButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:onClick="save"
+                android:text="Išsaugoti žurnalą" />
+
+            <TextView
+                style="@style/Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Nuotraukos" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:id="@+id/photoList"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <TextView
+                android:id="@+id/noPhotos"
+                style="@style/Hint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Nuotraukų dar nėra" />
+
+            <Button
+                android:id="@+id/photoButton"
+                style="@style/LightButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:onClick="pickPhoto"
+                android:text="Pridėti nuotrauką" />
+
+            <TextView
+                style="@style/Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Incidentai ir problemos" />
+
+            <LinearLayout
+                android:id="@+id/incidentList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/incidentButton"
+                style="@style/LightButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:onClick="addIncident"
+                android:text="Pranešti apie incidentą"
+                android:textColor="@color/terracotta" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

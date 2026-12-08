@@ -1,0 +1,372 @@
+/* Gyvūnų paslaugų sistema - bendras programos stilius */
+/* spalvos: kreminis fonas, žalsvai mėlyna pagrindinė, terakotinė papildoma */
+
+.root {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-base: #f4efe6;
+    -fx-background: #fbf7f0;
+    -fx-accent: #2f6f6a;
+    -fx-focus-color: #2f6f6a;
+    -fx-faint-focus-color: #2f6f6a22;
+    -fx-text-base-color: #3b2f2a;
+}
+
+/* viršutinė juosta */
+.app-header {
+    -fx-background-color: linear-gradient(to right, #2f6f6a, #3f8a7f);
+    -fx-padding: 10 18 10 18;
+    -fx-spacing: 12;
+}
+
+.app-title {
+    -fx-text-fill: white;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.app-subtitle {
+    -fx-text-fill: #d7ece8;
+}
+
+.user-chip {
+    -fx-background-color: #ffffff26;
+    -fx-background-radius: 14;
+    -fx-text-fill: white;
+    -fx-padding: 4 12 4 12;
+}
+
+.menu-bar {
+    -fx-background-color: #24524e;
+}
+
+.menu-bar .label {
+    -fx-text-fill: white;
+}
+
+.context-menu .label {
+    -fx-text-fill: #3b2f2a;
+}
+
+/* skirtukai */
+.tab-pane > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: #e9e1d3;
+    -fx-background-radius: 8 8 0 0;
+    -fx-padding: 5 14 5 14;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: #fbf7f0;
+    -fx-border-color: #d9734e transparent transparent transparent;
+    -fx-border-width: 3 0 0 0;
+}
+
+.tab-pane > .tab-header-area > .tab-header-background {
+    -fx-background-color: #f1eadd;
+}
+
+.tab .tab-label {
+    -fx-text-fill: #5a4a42;
+}
+
+.tab:selected .tab-label {
+    -fx-text-fill: #2f6f6a;
+    -fx-font-weight: bold;
+}
+
+/* mygtukai */
+.button {
+    -fx-background-color: #efe7da;
+    -fx-background-radius: 6;
+    -fx-border-color: #d6cab7;
+    -fx-border-radius: 6;
+    -fx-text-fill: #3b2f2a;
+    -fx-padding: 5 14 5 14;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #e5d9c6;
+}
+
+.button.primary {
+    -fx-background-color: #2f6f6a;
+    -fx-border-color: #24524e;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.button.primary:hover {
+    -fx-background-color: #3a837c;
+}
+
+.button.danger {
+    -fx-background-color: #fbe3da;
+    -fx-border-color: #d9734e;
+    -fx-text-fill: #a5462a;
+}
+
+.button.danger:hover {
+    -fx-background-color: #f6cdbd;
+}
+
+/* įvedimo laukai */
+.text-field, .text-area .content, .combo-box, .date-picker, .spinner {
+    -fx-background-radius: 5;
+}
+
+.text-field:focused, .text-area:focused, .combo-box:focused {
+    -fx-border-color: #2f6f6a;
+    -fx-border-radius: 5;
+}
+
+/* lentelės ir sąrašai */
+.table-view, .list-view, .tree-view {
+    -fx-background-color: white;
+    -fx-border-color: #e2d8c8;
+}
+
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: #efe7da;
+    -fx-border-color: transparent #e2d8c8 #d6cab7 transparent;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #5a4a42;
+    -fx-font-weight: bold;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #fdfaf5;
+}
+
+.table-row-cell:selected, .list-cell:selected, .tree-cell:selected {
+    -fx-background-color: #cfe5e1;
+    -fx-text-fill: #1f3d3a;
+}
+
+.table-row-cell:selected .text {
+    -fx-fill: #1f3d3a;
+}
+
+/* neperskaitytos žinutės ir rezervacijos su jomis */
+.unread {
+    -fx-background-color: #fff1c7;
+    -fx-font-weight: bold;
+}
+
+.list-cell.message-mine {
+    -fx-background-color: #e7f2f0;
+}
+
+.list-cell.message-unread {
+    -fx-background-color: #fff1c7;
+    -fx-font-weight: bold;
+    -fx-border-color: transparent transparent transparent #d9734e;
+    -fx-border-width: 0 0 0 4;
+}
+
+/* kalendorius */
+.slot-free {
+    -fx-background-color: #c6ead9;
+    -fx-background-radius: 4;
+    -fx-text-fill: #1e5a45;
+}
+
+.slot-closed {
+    -fx-background-color: #ece6dc;
+    -fx-background-radius: 4;
+}
+
+.calendar-head {
+    -fx-font-weight: bold;
+    -fx-text-fill: #5a4a42;
+}
+
+/* komentarai */
+.comment-removed {
+    -fx-text-fill: #9b928a;
+    -fx-font-style: italic;
+}
+
+.section-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2f6f6a;
+}
+
+.hint {
+    -fx-text-fill: #7a6a60;
+}
+
+.toolbar {
+    -fx-background-color: #f1eadd;
+    -fx-padding: 8;
+}
+
+/* prisijungimo langas */
+.login-side {
+    -fx-background-color: linear-gradient(to bottom, #2f6f6a, #24524e);
+    -fx-padding: 30;
+    -fx-spacing: 14;
+}
+
+.login-side .label {
+    -fx-text-fill: white;
+}
+
+.login-card {
+    -fx-background-color: white;
+    -fx-padding: 30;
+    -fx-spacing: 8;
+}
+
+.login-error {
+    -fx-text-fill: #a5462a;
+}
+
+.paw {
+    -fx-fill: #f3c9a8;
+}
+
+/* rezervacijų būsenų spalvos */
+.status-pending {
+    -fx-text-fill: #b7791f;
+    -fx-font-weight: bold;
+}
+
+.status-confirmed {
+    -fx-text-fill: #2f6f6a;
+    -fx-font-weight: bold;
+}
+
+.status-in_progress {
+    -fx-text-fill: #2b6cb0;
+    -fx-font-weight: bold;
+}
+
+.status-completed {
+    -fx-text-fill: #2f855a;
+}
+
+.status-rejected, .status-cancelled {
+    -fx-text-fill: #9b928a;
+}
+
+.table-row-cell.unread {
+    -fx-background-color: #fff1c7;
+}
+
+.table-row-cell.unread .table-cell {
+    -fx-font-weight: bold;
+}
+
+.table-row-cell.unread:selected {
+    -fx-background-color: #f5dd94;
+}
+
+.calendar-today {
+    -fx-text-fill: #d9734e;
+    -fx-underline: true;
+}
+
+/* komentarų kortelės */
+.comment-card {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #e2d8c8;
+    -fx-border-radius: 8;
+    -fx-padding: 6 10 6 10;
+}
+
+.comment-author {
+    -fx-font-weight: bold;
+    -fx-text-fill: #2f6f6a;
+}
+
+.tree-cell, .tree-cell:selected {
+    -fx-background-color: transparent;
+    -fx-padding: 3;
+}
+
+.tree-cell:selected .comment-card {
+    -fx-border-color: #2f6f6a;
+    -fx-border-width: 2;
+}
+
+/* pokalbio burbulai */
+.chat-list .list-cell, .chat-list .list-cell:selected {
+    -fx-background-color: transparent;
+    -fx-padding: 4 8 4 8;
+}
+
+.bubble-mine, .bubble-other {
+    -fx-background-radius: 12;
+    -fx-padding: 7 12 7 12;
+}
+
+.bubble-mine {
+    -fx-background-color: #d3ebe7;
+}
+
+.bubble-other {
+    -fx-background-color: white;
+    -fx-border-color: #e2d8c8;
+    -fx-border-radius: 12;
+}
+
+.bubble-unread {
+    -fx-background-color: #fff1c7;
+    -fx-border-color: #d9734e;
+    -fx-border-radius: 12;
+    -fx-font-weight: bold;
+}
+
+.chat-list .list-cell:selected .bubble-mine,
+.chat-list .list-cell:selected .bubble-other,
+.chat-list .list-cell:selected .bubble-unread {
+    -fx-border-color: #2f6f6a;
+    -fx-border-radius: 12;
+    -fx-border-width: 2;
+}
+
+.bubble-meta {
+    -fx-font-size: 11px;
+    -fx-text-fill: #7a6a60;
+    -fx-font-weight: normal;
+}
+
+.rating-chip {
+    -fx-background-color: #fbe3da;
+    -fx-background-radius: 12;
+    -fx-text-fill: #a5462a;
+    -fx-font-weight: bold;
+    -fx-padding: 3 10 3 10;
+}
+
+/* administratoriaus lentelių sąrašas */
+.side-menu {
+    -fx-background-color: #f1eadd;
+    -fx-border-color: transparent #e2d8c8 transparent transparent;
+}
+
+.side-menu .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 6 12 6 12;
+}
+
+.side-menu .list-cell:selected {
+    -fx-background-color: #2f6f6a;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.combo-box-base, .date-picker > .arrow-button {
+    -fx-background-color: white;
+    -fx-border-color: #d6cab7;
+    -fx-border-radius: 5;
+}
+
+.combo-box-base:hover {
+    -fx-background-color: #fdfaf5;
+}

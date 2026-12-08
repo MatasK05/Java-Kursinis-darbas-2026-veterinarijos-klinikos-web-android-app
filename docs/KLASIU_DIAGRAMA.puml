@@ -1,0 +1,203 @@
+@startuml
+title Gyvūnų priežiūros sistema - modelio klasės (core modulis)
+skinparam classAttributeIconSize 0
+hide empty methods
+
+abstract class User {
+  - id : Long
+  - username : String
+  - passwordHash : String
+  - name : String
+  - surname : String
+  - email : String
+  - phoneNumber : String
+  - blocked : boolean
+  - dateCreated : LocalDateTime
+  - dateModified : LocalDateTime
+  + {abstract} getRole() : UserRole
+}
+
+class Client {
+  - city : String
+  - latitude : Double
+  - longitude : Double
+}
+
+class Employee {
+  - position : String
+  - specialization : String
+}
+
+class Manager
+class Admin
+
+class Company {
+  - id : Long
+  - name : String
+  - companyCode : String
+  - description : String
+  - webSite : String
+  - phoneNumber : String
+}
+
+class Address {
+  - id : Long
+  - street : String
+  - city : String
+  - postalCode : String
+  - country : String
+  - latitude : Double
+  - longitude : Double
+}
+
+class Pet {
+  - id : Long
+  - name : String
+  - species : PetSpecies
+  - size : PetSize
+  - breed : String
+  - birthday : LocalDate
+}
+
+class Service {
+  - id : Long
+  - name : String
+  - description : String
+  - type : ServiceType
+  - price : BigDecimal
+  - durationMinutes : int
+  - location : ServiceLocation
+  - active : boolean
+  - temporarilyUnavailable : boolean
+  - allowedSpecies : Set<PetSpecies>
+  - allowedSizes : Set<PetSize>
+  + isAvailable() : boolean
+}
+
+class WorkingHours {
+  - id : Long
+  - dayOfWeek : DayOfWeek
+  - startTime : LocalTime
+  - endTime : LocalTime
+  - breakStart : LocalTime
+  - breakEnd : LocalTime
+  - maxPets : int
+}
+
+class TimeOff {
+  - id : Long
+  - startTime : LocalDateTime
+  - endTime : LocalDateTime
+  - type : TimeOffType
+  - reason : String
+}
+
+class Reservation {
+  - id : Long
+  - startTime : LocalDateTime
+  - endTime : LocalDateTime
+  - status : ReservationStatus
+  - notes : String
+  - dateCreated : LocalDateTime
+  + overlaps(from, to) : boolean
+}
+
+class Message {
+  - id : Long
+  - text : String
+  - sentAt : LocalDateTime
+  - readAt : LocalDateTime
+  - edited : boolean
+  - editedAt : LocalDateTime
+}
+
+class ServiceReport {
+  - id : Long
+  - actualStart : LocalDateTime
+  - actualEnd : LocalDateTime
+  - description : String
+  - walkedKm : BigDecimal
+  - fed : boolean
+}
+
+class ReportPhoto {
+  - id : Long
+  - fileName : String
+  - data : byte[]
+  - uploadedAt : LocalDateTime
+}
+
+class Incident {
+  - id : Long
+  - description : String
+  - status : IncidentStatus
+  - dateCreated : LocalDateTime
+}
+
+class Review {
+  - id : Long
+  - rating : int
+  - petBehaviourRating : Integer
+  - comment : String
+  - active : boolean
+  - dateCreated : LocalDateTime
+}
+
+class Comment {
+  - id : Long
+  - text : String
+  - dateCreated : LocalDateTime
+  - edited : boolean
+  - removed : boolean
+  + getVisibleText() : String
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  REJECTED
+  + canChangeTo(next) : boolean
+}
+
+enum UserRole {
+  OWNER
+  CARETAKER
+  MANAGER
+  ADMIN
+}
+
+User <|-- Client
+User <|-- Employee
+User <|-- Manager
+User <|-- Admin
+
+Employee "*" --> "1" Company : dirba
+Manager "*" --> "1" Company : vadovauja
+Company "*" --> "0..1" Address
+Pet "*" --> "1" Client : savininkas
+Service "*" --> "1" Company
+Service "*" --> "*" Employee : prižiūrėtojai
+WorkingHours "*" --> "1" Employee
+TimeOff "*" --> "1" Employee
+Reservation "*" --> "1" Client
+Reservation "*" --> "1" Pet
+Reservation "*" --> "1" Service
+Reservation "*" --> "1" Employee
+Reservation ..> ReservationStatus
+Message "*" --> "1" Reservation
+Message "*" --> "1" User : siuntėjas
+Message "*" --> "0..1" User : gavėjas
+ServiceReport "0..1" --> "1" Reservation
+ReportPhoto "*" --> "1" ServiceReport
+Incident "*" --> "1" Reservation
+Incident "*" --> "1" User : pranešė
+Review "*" --> "1" Reservation
+Review "*" --> "1" User : autorius
+Comment "*" --> "1" Company
+Comment "*" --> "1" User : autorius
+Comment "*" --> "0..1" Comment : parent
+User ..> UserRole
+@enduml

@@ -1,0 +1,10 @@
+target/
+build/
+.gradle/
+.idea/
+*.iml
+local.properties
+database.properties
+database-test.properties
+*.local.sql
+tools/out/

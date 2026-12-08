@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <include layout="@layout/view_header" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView style="@style/Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="0dp" android:text="Darbo dienos" />
+            <TextView
+                style="@style/Hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:text="Ilgai paspauskite dieną ar atostogas, kad jas ištrintumėte." />
+            <LinearLayout android:id="@+id/hoursList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/card"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView style="@style/Label" android:text="Diena (jei jau yra - bus atnaujinta)" />
+                <Spinner android:id="@+id/daySpinner" style="@style/Field" />
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <EditText android:id="@+id/startField" style="@style/Field" android:layout_width="0dp" android:layout_marginEnd="6dp" android:layout_weight="1" android:hint="Nuo 08:00" android:inputType="time" />
+                    <EditText android:id="@+id/endField" style="@style/Field" android:layout_width="0dp" android:layout_weight="1" android:hint="Iki 17:00" android:inputType="time" />
+                </LinearLayout>
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <EditText android:id="@+id/breakStartField" style="@style/Field" android:layout_width="0dp" android:layout_marginEnd="6dp" android:layout_weight="1" android:hint="Pertrauka nuo" android:inputType="time" />
+                    <EditText android:id="@+id/breakEndField" style="@style/Field" android:layout_width="0dp" android:layout_weight="1" android:hint="Pertrauka iki" android:inputType="time" />
+                </LinearLayout>
+
+                <EditText android:id="@+id/maxPetsField" style="@style/Field" android:hint="Daugiausia gyvūnų vienu metu" android:inputType="number" />
+
+                <Button
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:onClick="saveHours"
+                    android:text="Išsaugoti darbo dieną" />
+            </LinearLayout>
+
+            <TextView style="@style/Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Atostogos ir nedarbo laikas" />
+            <LinearLayout android:id="@+id/timeOffList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/card"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <Spinner android:id="@+id/typeSpinner" style="@style/Field" />
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <EditText android:id="@+id/fromField" style="@style/Field" android:layout_width="0dp" android:layout_marginEnd="6dp" android:layout_weight="1" android:hint="Nuo yyyy-MM-dd HH:mm" android:inputType="datetime" />
+                    <EditText android:id="@+id/toField" style="@style/Field" android:layout_width="0dp" android:layout_weight="1" android:hint="Iki yyyy-MM-dd HH:mm" android:inputType="datetime" />
+                </LinearLayout>
+
+                <EditText android:id="@+id/reasonField" style="@style/Field" android:hint="Priežastis" android:inputType="text" />
+
+                <Button
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:onClick="saveTimeOff"
+                    android:text="Pridėti nedarbo laiką" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

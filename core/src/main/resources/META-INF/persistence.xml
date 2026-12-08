@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
+             version="3.0">
+    <persistence-unit name="kursinisPU" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+        <class>com.mkam.kursinis.model.User</class>
+        <class>com.mkam.kursinis.model.Client</class>
+        <class>com.mkam.kursinis.model.Employee</class>
+        <class>com.mkam.kursinis.model.Manager</class>
+        <class>com.mkam.kursinis.model.Admin</class>
+        <class>com.mkam.kursinis.model.Address</class>
+        <class>com.mkam.kursinis.model.Company</class>
+        <class>com.mkam.kursinis.model.Pet</class>
+        <class>com.mkam.kursinis.model.Service</class>
+        <class>com.mkam.kursinis.model.WorkingHours</class>
+        <class>com.mkam.kursinis.model.TimeOff</class>
+        <class>com.mkam.kursinis.model.Reservation</class>
+        <class>com.mkam.kursinis.model.Message</class>
+        <class>com.mkam.kursinis.model.ServiceReport</class>
+        <class>com.mkam.kursinis.model.ReportPhoto</class>
+        <class>com.mkam.kursinis.model.Incident</class>
+        <class>com.mkam.kursinis.model.Review</class>
+        <class>com.mkam.kursinis.model.Comment</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+        <properties>
+            <property name="jakarta.persistence.jdbc.driver" value="org.mariadb.jdbc.Driver"/>
+            <property name="hibernate.hbm2ddl.auto" value="validate"/>
+            <property name="hibernate.show_sql" value="false"/>
+            <property name="hibernate.connection.pool_size" value="5"/>
+        </properties>
+    </persistence-unit>
+</persistence>

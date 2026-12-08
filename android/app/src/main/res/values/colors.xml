@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="teal">#2F6F6A</color>
+    <color name="teal_dark">#24524E</color>
+    <color name="teal_light">#D3EBE7</color>
+    <color name="cream">#FBF7F0</color>
+    <color name="sand">#F1EADD</color>
+    <color name="sand_border">#E2D8C8</color>
+    <color name="terracotta">#D9734E</color>
+    <color name="peach">#F3C9A8</color>
+    <color name="unread">#FFF1C7</color>
+    <color name="text_dark">#3B2F2A</color>
+    <color name="text_soft">#7A6A60</color>
+</resources>

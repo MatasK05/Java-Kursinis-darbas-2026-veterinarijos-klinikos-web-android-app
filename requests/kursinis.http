@@ -1,0 +1,242 @@
+@baseUrl = http://localhost:8080/api
+# Paleiskite backend ir importuokite sql/03_demo.sql.
+# Užklausas vykdykite iš eilės: žetonai išsaugomi ir naudojami vėliau.
+
+### Neteisingas slaptažodis - 401
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "demo_jonas",
+  "password": "blogas"
+}
+
+> {% client.test("Atmesta", function () { client.assert(response.status === 401); }); %}
+
+### Užblokuotas naudotojas - 403
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "demo_blokuotas",
+  "password": "Demo12345!"
+}
+
+> {% client.test("Užblokuotas", function () { client.assert(response.status === 403); }); %}
+
+### Savininko prisijungimas
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "demo_jonas",
+  "password": "Demo12345!"
+}
+
+> {%
+  client.test("Prisijungta", function () { client.assert(response.status === 200); });
+  client.global.set("ownerToken", response.body.token);
+%}
+
+### Prižiūrėtojo prisijungimas
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "demo_rasa",
+  "password": "Demo12345!"
+}
+
+> {% client.global.set("caretakerToken", response.body.token); %}
+
+### Be žetono - 401
+GET {{baseUrl}}/me
+
+### Kas prisijungęs
+GET {{baseUrl}}/me
+Authorization: {{ownerToken}}
+
+### Mano gyvūnai
+GET {{baseUrl}}/pets
+Authorization: {{ownerToken}}
+
+### Naujas gyvūnas
+POST {{baseUrl}}/pets
+Authorization: {{ownerToken}}
+Content-Type: application/json
+
+{
+  "name": "Pūkis",
+  "species": "CAT",
+  "size": "SMALL",
+  "breed": "Persas",
+  "birthday": "2022-04-10"
+}
+
+> {%
+  client.test("Sukurta", function () { client.assert(response.status === 201); });
+  client.global.set("petId", response.body.id);
+%}
+
+### Gyvūno redagavimas
+PUT {{baseUrl}}/pets/{{petId}}
+Authorization: {{ownerToken}}
+Content-Type: application/json
+
+{
+  "name": "Pūkis",
+  "species": "CAT",
+  "size": "MEDIUM",
+  "breed": "Persas",
+  "birthday": "2022-04-10"
+}
+
+### Klaidingi duomenys - 400
+POST {{baseUrl}}/pets
+Authorization: {{ownerToken}}
+Content-Type: application/json
+
+{
+  "name": "",
+  "species": "DOG",
+  "size": "SMALL"
+}
+
+### Paieška: kačių paslaugos iki 30 €, artimiausios pirmos
+GET {{baseUrl}}/services/search?species=CAT&maxPrice=30&sort=DISTANCE
+Authorization: {{ownerToken}}
+
+> {% client.global.set("serviceId", response.body[0].id); %}
+
+### Paieška: įvertinimas nuo 4.5, rikiuota pagal įvertinimą
+GET {{baseUrl}}/services/search?minRating=4.5&sort=RATING
+Authorization: {{ownerToken}}
+
+### Paieška: Vilniuje, iki 10 km, laisvas laikas 2027-01-04 10:00
+GET {{baseUrl}}/services/search?city=Vilnius&maxDistanceKm=10&date=2027-01-04&time=10:00&sort=POPULARITY
+Authorization: {{ownerToken}}
+
+### Paslauga
+GET {{baseUrl}}/services/{{serviceId}}
+Authorization: {{ownerToken}}
+
+### Laisvi laikai
+GET {{baseUrl}}/services/{{serviceId}}/slots?date=2027-01-04
+Authorization: {{ownerToken}}
+
+> {%
+  client.global.set("slotStart", response.body[0].start);
+  client.global.set("slotEmployee", response.body[0].employeeId);
+%}
+
+### Rezervacija pirmam laisvam laikui
+POST {{baseUrl}}/reservations
+Authorization: {{ownerToken}}
+Content-Type: application/json
+
+{
+  "petId": {{petId}},
+  "serviceId": {{serviceId}},
+  "employeeId": {{slotEmployee}},
+  "start": "{{slotStart}}",
+  "notes": "Bijo plaukų džiovintuvo"
+}
+
+> {%
+  client.test("Rezervuota", function () { client.assert(response.status === 201); });
+  client.global.set("reservationId", response.body.id);
+%}
+
+### Savininkas patvirtinti negali - 403
+PUT {{baseUrl}}/reservations/{{reservationId}}/status
+Authorization: {{ownerToken}}
+Content-Type: application/json
+
+{
+  "status": "CONFIRMED"
+}
+
+### Mano rezervacijos, tik laukiančios
+GET {{baseUrl}}/reservations?status=PENDING
+Authorization: {{ownerToken}}
+
+### Žinutė rezervacijos pokalbyje
+POST {{baseUrl}}/reservations/{{reservationId}}/messages
+Authorization: {{ownerToken}}
+Content-Type: application/json
+
+{
+  "text": "Laba diena, ar galima atvykti 10 min. anksčiau?"
+}
+
+### Atsiliepimas dar neįvykdytai rezervacijai - 400
+POST {{baseUrl}}/reservations/{{reservationId}}/reviews
+Authorization: {{ownerToken}}
+Content-Type: application/json
+
+{
+  "rating": 5,
+  "comment": "Puiku"
+}
+
+### Teikėjo profilis su įvertinimu
+GET {{baseUrl}}/companies/1
+Authorization: {{ownerToken}}
+
+### Komentarų medis
+GET {{baseUrl}}/companies/1/comments
+Authorization: {{ownerToken}}
+
+### Naujas klausimas profilyje
+POST {{baseUrl}}/companies/1/comments
+Authorization: {{ownerToken}}
+Content-Type: application/json
+
+{
+  "text": "Ar kerpate ir katinus?",
+  "parentId": null
+}
+
+> {% client.global.set("commentId", response.body.id); %}
+
+### Atsakymas į klausimą
+POST {{baseUrl}}/companies/1/comments
+Authorization: {{caretakerToken}}
+Content-Type: application/json
+
+{
+  "text": "Taip, kerpame.",
+  "parentId": {{commentId}}
+}
+
+### Prižiūrėtojo darbai
+GET {{baseUrl}}/reservations
+Authorization: {{caretakerToken}}
+
+### Prižiūrėtojo grafikas
+GET {{baseUrl}}/schedule
+Authorization: {{caretakerToken}}
+
+### Nedarbo laikas
+POST {{baseUrl}}/schedule/time-off
+Authorization: {{caretakerToken}}
+Content-Type: application/json
+
+{
+  "startTime": "2027-03-01T00:00:00",
+  "endTime": "2027-03-03T00:00:00",
+  "type": "UNAVAILABLE",
+  "reason": "Kursai"
+}
+
+### Vykdymo žurnalas
+GET {{baseUrl}}/reservations/1/report
+Authorization: {{caretakerToken}}
+
+### Atsijungimas
+POST {{baseUrl}}/auth/logout
+Authorization: {{ownerToken}}
+
+### Po atsijungimo žetonas nebegalioja - 401
+GET {{baseUrl}}/me
+Authorization: {{ownerToken}}
